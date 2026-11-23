@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "android:add": "cap add android",
     "android:sync": "npm run build && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "test": "node tests/run.mjs",
+    "test:browser": "node tests/pwa-offline.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.0",
@@ -27,6 +29,9 @@
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/qrcode": "^1.5.5",
+    "@capacitor/cli": "^7.4.0",
+    "@capacitor/android": "^7.4.0",
     "vite-plugin-pwa": "^1.1.0"
   }
 }
