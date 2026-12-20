@@ -86,6 +86,28 @@ if (app.Configuration.GetValue<bool>("ATWASH_APPLY_MIGRATIONS") || app.Configura
         await DemoSeeder.SeedAsync(db);
     }
 }
+if (args is ["provision-demo"])
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<AtWashDbContext>();
+    if ((await db.Database.GetPendingMigrationsAsync()).Any())
+        throw new InvalidOperationException("Apply migrations before provisioning the demo.");
+    await DemoSeeder.SeedAsync(db);
+    const string email = "demo@atwash.com.br";
+    if (await db.Users.AnyAsync(u => u.Email.ToLower() == email))
+        throw new InvalidOperationException("Email already registered.");
+    var password = Console.ReadLine();
+    if (string.IsNullOrWhiteSpace(password) || password.Length < 12)
+        throw new InvalidOperationException("Provide a password on stdin (12+ characters).");
+    var user = new AppUser { TenantId = DemoSeeder.DemoTenantId, Email = email,
+        Role = UserRole.Manager, PasswordHash = "" };
+    user.PasswordHash = scope.ServiceProvider.GetRequiredService<IPasswordHasher<AppUser>>()
+        .HashPassword(user, password);
+    db.Users.Add(user);
+    await db.SaveChangesAsync();
+    return;
+}
+
 app.UseCors("AtWashClients");
 app.UseRateLimiter();
 app.UseAuthentication();
