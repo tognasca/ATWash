@@ -12,7 +12,7 @@ export default defineConfig({
     name: 'ATWashControl - Gestão de Lava-Rápido',
     short_name: 'ATWashControl',
     description: 'Seu lava-rápido na palma da mão',
-    start_url: '/',
+    start_url: '/app',
     display: 'standalone',
     background_color: '#ffffff',
     theme_color: '#64107b',
@@ -23,7 +23,8 @@ export default defineConfig({
    },
    workbox: {
     navigateFallback: '/index.html',
-    globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+    maximumFileSizeToCacheInBytes: 7000000,
+    globPatterns: ['**/*.{js,css,html,svg,png,woff2,gz}'],
     runtimeCaching: [],
     // The public landing page must always be fetched from the network; do not serve a stale precached index.html for '/'.
     // Keep offline navigation fallback for the authenticated application routes.

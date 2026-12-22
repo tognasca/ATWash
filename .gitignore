@@ -5,3 +5,5 @@
 .env
 *.user
 .vs/
+
+/src/atwash-web/public/ocr/

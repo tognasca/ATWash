@@ -41,9 +41,18 @@ export default function Atendimento({token,customers,vehicles,services,products,
   setPlateScanning(true);setPlateNotice('Lendo a placa na foto...');setDetectedPlate('');
   const url=URL.createObjectURL(file);setPlatePreview(old=>{if(old)URL.revokeObjectURL(old);return url});
   try{
-   const {recognize}=await import('tesseract.js');
-   const result=await recognize(file,'eng');
-   const raw=result.data.text.toUpperCase().replace(/[^A-Z0-9]/g,'');
+   const {createWorker}=await import('tesseract.js');
+   const worker=await createWorker('eng',1,{
+    workerPath:'/ocr/worker.min.js',workerBlobURL:false,
+    corePath:location.origin+'/ocr/tesseract-core-lstm.wasm.js',
+    langPath:location.origin+'/ocr'
+   });
+   let text:string;
+   try{
+    const result=await worker.recognize(file);
+    text=result.data.text;
+   }finally{await worker.terminate()}
+   const raw=text.toUpperCase().replace(/[^A-Z0-9]/g,'');
    const candidates=raw.match(/[A-Z]{3}[0-9][A-Z0-9][0-9]{2}/g)||[];
    const best=candidates.find(x=>/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(x));
    if(best){setDetectedPlate(best);setPlateNotice('Confira os caracteres antes de pesquisar. A leitura automática pode errar.')}

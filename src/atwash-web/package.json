@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node ocr.mjs",
+    "prebuild": "node ocr.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "android:add": "cap add android",
@@ -14,6 +16,7 @@
   },
   "dependencies": {
     "@capacitor/core": "^7.4.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "@vitejs/plugin-react": "^4.7.0",
     "lucide-react": "^0.468.0",
     "qrcode": "^1.5.4",
