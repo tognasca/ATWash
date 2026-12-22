@@ -32,6 +32,7 @@ try{
   await route.fulfill({json:data[path]??[]});
  });
  await page.goto(origin+'/app');
+ await page.locator('.deskNav button').nth(1).click();
  await page.getByRole('button',{name:'Recepção',exact:true}).waitFor();
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
@@ -39,6 +40,7 @@ try{
  await context.setOffline(true);
  await page.reload();
  await page.locator('.aw-topbar-offline').waitFor();
+ await page.locator('.central button').filter({hasText:'Clientes'}).click();
  await page.getByLabel('Encontrar cliente').fill('Cliente Flex');
  await page.getByRole('button',{name:/Cliente Flex/}).click();
  await page.getByLabel('Categoria do veículo').selectOption('3');
@@ -49,7 +51,7 @@ try{
  assert.equal(synced,undefined);
  offline=false;
  await context.setOffline(false);
- await page.getByRole('button',{name:'Sincronizar pendências (0)'}).waitFor();
+ await page.locator('footer').waitFor({state:'detached'});
  const {clientId,...order}=synced;
  assert.match(clientId,/^[0-9a-f-]{36}$/i);
  assert.deepEqual(order,{vehicleId:'vehicle',serviceIds:['wash','wax'],branchId:'branch',vehicleCategory:3,expectedTotal:85});

@@ -62,14 +62,14 @@ export default function SettingsAdmin({token,role,services,reload,onError}:Props
  const active=devices.filter(x=>!x.revokedAt).length;
  return <div>
   <p>Gerencie pagamentos Pix, dispositivos autorizados e assinatura da empresa.</p>
-  <nav className="actions" aria-label="Configurações">
-   <button className={section==='pix'?'':'secondary'} onClick={()=>setSection('pix')}>Pix</button>
-   <button className={section==='devices'?'':'secondary'} onClick={()=>setSection('devices')}>Dispositivos</button>
-   <button className={section==='subscription'?'':'secondary'} onClick={()=>setSection('subscription')}>Plano e cobrança</button>
-   <button className={section==='branches'?'':'secondary'} onClick={()=>setSection('branches')}>Unidades</button>
-   <button className={section==='flex'?'':'secondary'} onClick={()=>setSection('flex')}>Etapas e pacotes</button>
-   <button className="secondary" disabled={busy} onClick={()=>void refresh()}>Atualizar</button>
-  </nav>
+ <label className="flowMenu">Configurações<select value={section} onChange={e=>setSection(e.target.value as typeof section)}>
+<option value="pix">Pix</option>
+<option value="devices">Dispositivos</option>
+<option value="subscription">Plano e cobrança</option>
+<option value="branches">Unidades</option>
+<option value="flex">Etapas e pacotes</option>
+</select></label>   <button className="secondary" disabled={busy} onClick={()=>void refresh()}>Atualizar</button>
+
   {section==='flex'&&<FlexSettingsAdmin token={token} services={services} reload={reload} onError={onError}/>}
   {section==='branches'&&<BranchAdmin token={token} reload={reload} onError={onError}/>}
   {section==='pix'&&<PixAdmin token={token} onError={onError}/>}

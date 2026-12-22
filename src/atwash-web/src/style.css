@@ -767,3 +767,43 @@ main,.panel,.aw-attendance,.aw-workspace,.aw-left,.aw-catalog,.aw-customer,.aw-s
 .central .heroScan{font-size:18px;padding:18px 14px}
 .centralShell .aw-mobile-cart{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
+
+/* One task per screen */
+.centralShell :is(.aw-attendance,.aw-orders-section,.admin-layout,.aw-dashboard){margin:22px auto;min-width:0}
+.centralShell .aw-attendance:has(.flowStart){max-width:580px;padding:0}
+.centralShell .flowStart .aw-left,.centralShell .admin-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.centralShell .admin-layout{max-width:960px}
+.centralShell .flowMenu,.flowPlate,.flowResult{display:grid;gap:10px}
+.centralShell .flowMenu{font-weight:700;color:#542267}
+.centralShell :is(.flowMenu,.flowPlate) :is(input,select),.centralShell .flowPlate button{min-height:48px;width:100%;border-radius:13px}
+.centralShell .flowPlate input{text-transform:uppercase;font-size:24px;letter-spacing:.12em;text-align:center;font-weight:700}
+.flowResult{padding:14px;background:#f6effb;border-radius:14px;margin-bottom:12px}
+.flowFold{border:1px solid #e6dfed;background:#fff;border-radius:14px;padding:0 14px;margin:12px 0;min-width:0}
+.flowFold summary{font-weight:650;padding:15px 0;cursor:pointer;color:#62207c}
+.flowFold[open]{padding-bottom:14px}
+.centralShell .aw-workspace:not(:has(.aw-cart)){grid-template-columns:minmax(0,1fr);max-width:920px;margin:auto}
+.centralShell .aw-orders-section .aw-order-filters{display:flex;flex-wrap:wrap;gap:6px}
+.centralShell .aw-orders-section .aw-order-filters button{min-height:42px;padding:8px 12px}
+.centralShell :is(.admin-content,.aw-left,.aw-customer,.aw-catalog,.payment-panel,.aw-orders-section,.finance-sections,.aw-order-card){min-width:0;max-width:100%;box-sizing:border-box}
+.centralShell .admin-content :is(input,select,textarea),.centralShell .payment-panel :is(input,select){max-width:100%;min-width:0;box-sizing:border-box}
+.centralShell .admin-content .tablewrap{max-width:100%;overflow:auto}
+.centralShell .aw-payment-overlay{z-index:300}
+.centralShell .aw-payment-dialog{max-height:94dvh;overflow:auto}
+.centralShell .aw-cart-open{z-index:100}
+@media(max-width:650px){
+.centralShell .admin-content,.centralShell .aw-customer,.centralShell .aw-orders-section,.centralShell .aw-catalog{padding:14px;border-radius:18px}
+.centralShell :is(.aw-order-grid,.admin-content form,.payment-panel form,.aw-workspace,.aw-left){grid-template-columns:minmax(0,1fr)}
+.centralShell :is(.admin-content,.aw-orders-section,.aw-attendance,.payment-panel) h2{font-size:21px;line-height:1.2}
+.centralShell .aw-section-title{flex-wrap:wrap;gap:8px}
+.centralShell .aw-order-actions button{min-height:46px;white-space:normal}
+.centralShell .aw-cart.aw-cart-open{max-height:80dvh;overflow:auto}
+.centralShell .aw-payment-dialog{width:100%;min-width:0}
+.centralShell .aw-payment-overlay{padding:6px}
+.centralShell .aw-payment-tools{flex-wrap:wrap}
+.centralShell .admin-content :is(fieldset,form,label){min-width:0}
+.centralShell .admin-content form{display:grid;gap:12px}
+.centralShell .aw-mobile-cart{left:12px;right:12px;width:auto}
+}
+.flowNotice{position:fixed;z-index:240;top:12px;left:50%;transform:translateX(-50%);border-radius:14px;background:#165a42;color:white;font-weight:600;padding:12px 20px;pointer-events:none}
+.centralShell .aw-attendance .aw-mobile-cart{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:calc(100% - 24px);z-index:45}
+.centralShell .aw-attendance:has(.aw-mobile-cart){padding-bottom:75px}
