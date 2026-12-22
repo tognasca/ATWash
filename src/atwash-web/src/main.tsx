@@ -1,3 +1,4 @@
+import WashMotion from './WashMotion';
 import {Central,Navigation,type View} from './Central';
 import {useEffect,useState,type FormEvent} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -52,7 +53,7 @@ function cachedSession():{token:string;role:string}|null{
 }
 function App(){
  const [credentials,openLogin]=useState(()=>localStorage.getItem('atwash:visited')==='yes');
- const [animateWelcome,setAnimateWelcome]=useState(true);
+
  const dialog=useDialog();
  const notifyError=(message:string)=>{if(message.trim())dialog.show(message,'error')};
  const [token,setToken]=useState(()=>cachedSession()?.token??'');
@@ -181,8 +182,8 @@ function App(){
   }finally{setBusy(false)}
  }
  if(!token&&!credentials&&!sessionNotice)return <main className="washAccess">
-  <section className={'washWelcome'+(animateWelcome?' reveal':'')}>
-   <div className="washPhoto"><img alt="" src="/images/lavagem-simples.jpg"/></div>
+  <section className="washWelcome reveal">
+   <div className="washPhoto"><img alt="" src="/images/lavagem-simples.jpg"/><WashMotion/></div>
    <div className="washIntro">
     <div className="washLogo">
      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#702095"/>
@@ -199,7 +200,7 @@ function App(){
   </section>
  </main>;
  if(!token)return <main className="washAccess"><section className="washForm">
- <button className="washBack" aria-label="Voltar" disabled={busy} onClick={()=>{setPassword('');setShowPassword(false);setSessionNotice('');setAnimateWelcome(false);openLogin(false)}}><ArrowLeft size={21}/></button>
+ <button className="washBack" aria-label="Voltar" disabled={busy} onClick={()=>{setPassword('');setShowPassword(false);setSessionNotice('');openLogin(false)}}><ArrowLeft size={21}/></button><WashMotion/>
  <h1>Que bom ter você<br/>de volta!</h1>{sessionNotice&&<p role="alert" className="aw-session-notice">{sessionNotice}</p>}<form onSubmit={login}><label>E-mail<input type="email" autoComplete="username" placeholder="seu@email.com" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Senha<div className="aw-password-field"><input type={showPassword?'text':'password'} placeholder="Digite sua senha" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" className="aw-password-toggle" aria-label={showPassword?'Ocultar senha':'Mostrar senha'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?<EyeOff size={19}/>:<Eye size={19}/>}</button></div></label><button disabled={busy}>{busy?'Entrando…':'Entrar'}</button></form><div className="aw-login-device-help"><button className="aw-login-help-toggle" type="button" aria-expanded={showDeviceHelp} onClick={()=>setShowDeviceHelp(v=>!v)}>{showDeviceHelp?'Ocultar ajuda com dispositivo':'Problemas para acessar neste dispositivo?'}</button>{showDeviceHelp&&<div className="aw-login-device-panel"><strong>Quando usar esta opção?</strong><p>Normalmente, basta entrar com seu e-mail e senha. O sistema identifica este aparelho automaticamente.</p><p>Se aparecer uma mensagem de dispositivo revogado, já cadastrado para outra pessoa ou limite atingido, peça ao administrador da empresa para liberar o acesso.</p><p><strong>Somente se você estiver configurando um novo aparelho ou navegador:</strong> crie uma nova identificação abaixo. Isso não remove bloqueios nem aumenta o limite do seu plano.</p><button className="secondary aw-login-new-device" type="button" onClick={()=>{if(!window.confirm('Criar uma nova identificação para este navegador? Use apenas em um aparelho novo. Pendências offline antigas podem ficar inacessíveis e um dispositivo revogado continuará bloqueado até liberação do administrador.'))return;const next=createOperationId();localStorage.setItem('atwash-device-id',next);setDeviceId(next);setShowDeviceHelp(false);setSessionNotice('Nova identificação criada neste navegador. Entre com seu e-mail e senha. Se o limite de dispositivos estiver atingido, solicite liberação ao administrador.')}}>Configurar como novo dispositivo</button></div>}</div><p className="aw-signup-entry">Ainda não é cliente? <a href="/cadastro">Conheça os planos e cadastre sua empresa</a></p></section></main>;
  const isAdmin=role==='Owner'||role==='Manager';
  const nav={view:screen,admin:isAdmin,write:role!=='Washer',go:(next:View)=>{setScreen(next);window.scrollTo(0,0)}};

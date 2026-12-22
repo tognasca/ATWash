@@ -1,10 +1,10 @@
-﻿main.washAccess{margin:0;max-width:none;width:100%;min-height:100vh;min-height:100svh;padding:0;display:grid;place-items:center;background:#f1edf5;color:#191b23;font-family:system-ui,sans-serif}
+main.washAccess{margin:0;max-width:none;width:100%;min-height:100vh;min-height:100svh;padding:0;display:grid;place-items:center;background:#f1edf5;color:#191b23;font-family:system-ui,sans-serif}
 .washAccess>section{width:min(100%,450px);background:white;overflow:hidden;box-sizing:border-box;min-height:100svh;display:flex;flex-direction:column}
 .washPhoto{height:46svh;min-height:165px;max-height:450px;background:#eee9f5;position:relative}
 .washPhoto img{width:100%;height:100%;object-fit:cover}
 .washPhoto:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 64%,white)}
 .washIntro{padding:0 7% max(22px,env(safe-area-inset-bottom));display:grid;flex:1;align-content:space-evenly;gap:24px;text-align:center}
-.washLogo svg{width:clamp(52px,8svh,70px);display:block;margin:0 auto 10px}
+.washLogo>svg{width:clamp(52px,8svh,70px);display:block;margin:0 auto 10px}
 .washAccess h1{margin:0;color:#161820;font-size:30px;line-height:1.16;letter-spacing:-1.2px}
 .washLogo span{font-weight:400}
 .washActions,.washForm form{display:grid;gap:14px}
@@ -25,11 +25,11 @@
 @media(min-width:500px){main.washAccess{padding:24px;box-sizing:border-box}.washAccess>section{min-height:min(800px,90svh);border-radius:28px;box-shadow:0 20px 70px #34144615}.washForm{padding:34px}.washPhoto{height:min(390px,42svh)}}
 @media(prefers-reduced-motion:no-preference){
 .reveal .washLogo{animation:placeLogo 1.45s cubic-bezier(.3,.7,.25,1) both}
-.reveal path{animation:drawDrop .66s .12s ease-out both;stroke-dasharray:1}
+.reveal .washLogo>svg path{animation:drawDrop .66s .12s ease-out both;stroke-dasharray:1}
 .reveal h1{animation:riseIn .36s .51s both}
 .reveal .washPhoto{animation:photoIn .64s .87s both}
 .reveal .washActions{animation:riseIn .52s 1s both}
-.reveal:focus-within *{animation:none}
+.reveal:focus-within .washActions{animation:none}
 }
 @keyframes placeLogo{0%{transform:translateY(-11svh) scale(.4);opacity:0}22%,60%{transform:translateY(-11svh) scale(1.12);opacity:1}100%{transform:none}}
 @keyframes drawDrop{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -37,3 +37,19 @@
 @keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes enterForm{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.washForm{animation:none}}
+.washForm,.washPhoto{position:relative}
+.washMotion{position:absolute;overflow:hidden;pointer-events:none;height:58px;left:22%;right:8%;top:max(18px,env(safe-area-inset-top))}
+.washMotion svg{width:115px;height:55px;display:block;position:absolute;right:0}
+.washWelcome .washMotion{left:0;right:0;top:auto;bottom:0;z-index:2}
+.washWelcome .washMotion svg{right:5%}
+@media(prefers-reduced-motion:no-preference){
+ .washMotion svg{animation:driveIn 2.2s cubic-bezier(.2,.68,.3,1) both}
+ .washMotion .hub{animation:rollIn 2.2s ease-out both}
+ .washMotion .foam{animation:floatFoam 2.6s ease-out infinite}
+ .washMotion .shine{transform-origin:111px 12px;animation:sparkle 2.6s ease-in-out infinite}
+ .washForm h1{animation:riseIn .55s ease-out both}
+}
+@keyframes driveIn{0%{right:105%}72%{right:0}84%{right:5%}100%{right:2%}}
+@keyframes rollIn{from{transform:rotate(-720deg)}to{transform:rotate(0)}}
+@keyframes floatFoam{0%{transform:translate(13px,12px);opacity:0}30%,60%{opacity:1}100%{transform:translate(-7px,-15px);opacity:0}}
+@keyframes sparkle{0%,40%,90%,100%{transform:scale(.15);opacity:0}65%{transform:scale(1.1) rotate(90deg);opacity:1}}
