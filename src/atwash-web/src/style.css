@@ -729,3 +729,41 @@ main,.panel,.aw-attendance,.aw-workspace,.aw-left,.aw-catalog,.aw-customer,.aw-s
  .aw-marketing .aw-sales-intro a{white-space:normal}
 }
 @media(prefers-reduced-motion:reduce){.aw-marketing .aw-sales-primary,.aw-marketing .aw-sales-outline{transition:none}}
+
+.centralShell{max-width:1280px;margin:auto;padding:0 24px 100px;display:block}
+.centralHeader,.deskNav,.centralHeader .aw-topbar-actions{display:flex;align-items:center;gap:12px}
+.centralHeader{justify-content:space-between;padding:16px 0;border-bottom:1px solid #e6dfeb}
+.centralShell .centralBrand{background:none;color:#291339;font-size:22px;font-weight:900;letter-spacing:-1px;padding:0;box-shadow:none}
+.centralBrand span{color:#812aa2}
+.centralShell .deskNav{background:white;border-radius:18px;margin:16px auto;padding:6px;justify-content:center;box-shadow:0 4px 20px #38174a0c}
+.centralShell .deskNav button{background:transparent;color:#574765;display:flex;align-items:center;gap:6px;font-size:14px;box-shadow:none}
+.centralShell .deskNav button[aria-current],.centralShell .deskNav button:hover{background:#f3e6fc;color:#70148c}
+.central{max-width:880px;margin:36px auto}
+.central h2{font-size:clamp(23px,4vw,32px);letter-spacing:-.8px;margin:0;color:#2d1937}
+.central p{color:#695775;margin:6px 0 20px}
+.central>div{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.central button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;border:1px solid #ebdfef;background:white;color:#291438;padding:22px;gap:6px;border-radius:20px;font-size:17px;box-shadow:0 4px 14px #48205c09}
+.central button:hover{border-color:#ae72cd}
+.central button svg{color:#782494;margin-bottom:8px}
+.central small{font-size:13px;color:#6f6277;font-weight:500;display:block;line-height:1.35}
+.central .heroScan{width:100%;flex-direction:row;justify-content:flex-start;align-items:center;gap:18px;background:linear-gradient(110deg,#521165,#8524a3);color:white;margin-bottom:16px;font-size:21px}
+.heroScan small{color:#f5defd;margin-top:4px}
+.central .heroScan svg{color:white;margin:0}
+.reader video{display:block;width:100%;max-height:340px;object-fit:contain;background:#15101c;border-radius:14px}
+.reader .upload{display:block;margin:10px 0}
+.centralShell footer{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;color:#695775;font-size:12px}
+@media(max-width:850px){
+.centralShell{padding:0 12px calc(100px + env(safe-area-inset-bottom))}
+.centralShell .deskNav{position:fixed;bottom:0;left:0;right:0;z-index:40;margin:0;gap:0;border-radius:16px 16px 0 0;padding:6px 2px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #39154616}
+.centralShell .deskNav button{flex:1;flex-direction:column;min-width:0;font-size:11px;padding:8px 0;gap:4px}
+.centralShell .deskNav .deskOnly,.centralHeader .aw-topbar-role{display:none}
+.centralHeader .aw-topbar-actions{gap:6px;font-size:11px}
+.centralHeader .secondary{padding:8px;font-size:12px}
+.centralShell .centralBrand{font-size:18px}
+.central{margin:22px auto}
+.central>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.central button{padding:15px 12px;font-size:15px;border-radius:16px}
+.central small{font-size:12px}
+.central .heroScan{font-size:18px;padding:18px 14px}
+.centralShell .aw-mobile-cart{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
