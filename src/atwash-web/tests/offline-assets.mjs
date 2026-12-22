@@ -15,6 +15,7 @@ try {
  });
  await context.setOffline(true);
  await page.reload();
+ await page.locator('.washActions button').click();
  await page.locator('input[type=email]').waitFor({timeout:8000});
  for(const width of [360,800]){
   await page.setViewportSize({width,height:800});

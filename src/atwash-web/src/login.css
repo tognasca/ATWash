@@ -1,0 +1,39 @@
+﻿main.washAccess{margin:0;max-width:none;width:100%;min-height:100vh;min-height:100svh;padding:0;display:grid;place-items:center;background:#f1edf5;color:#191b23;font-family:system-ui,sans-serif}
+.washAccess>section{width:min(100%,450px);background:white;overflow:hidden;box-sizing:border-box;min-height:100svh;display:flex;flex-direction:column}
+.washPhoto{height:46svh;min-height:165px;max-height:450px;background:#eee9f5;position:relative}
+.washPhoto img{width:100%;height:100%;object-fit:cover}
+.washPhoto:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 64%,white)}
+.washIntro{padding:0 7% max(22px,env(safe-area-inset-bottom));display:grid;flex:1;align-content:space-evenly;gap:24px;text-align:center}
+.washLogo svg{width:clamp(52px,8svh,70px);display:block;margin:0 auto 10px}
+.washAccess h1{margin:0;color:#161820;font-size:30px;line-height:1.16;letter-spacing:-1.2px}
+.washLogo span{font-weight:400}
+.washActions,.washForm form{display:grid;gap:14px}
+.washAccess .washActions button,.washAccess .washOutline,.washForm form>button{background:#191d23;color:white;display:grid;place-items:center;min-height:52px;border-radius:10px;text-decoration:none;font-weight:650;font-size:16px;border:1px solid #191d23;box-shadow:none;width:100%}
+.washAccess .washOutline{background:white;color:#191d23}
+.washActions a:last-child,.washForm a{color:#702095;font-weight:650;text-decoration:none}
+.washActions a:last-child{padding:13px 0 4px;font-size:14px}
+.washForm{padding:max(24px,env(safe-area-inset-top)) 7% 30px;gap:26px;animation:enterForm .33s ease-out}
+.washForm .washBack{border:1px solid #dddde6;border-radius:14px;background:white;color:#191d23;display:grid;place-items:center;width:46px;height:46px;padding:0;box-shadow:none}
+.washForm h1{margin:2vh 0 8px;font-size:clamp(29px,6vw,35px)}
+.washForm form label{display:grid;gap:7px;color:#363646;font-size:14px}
+.washForm form input{width:100%;min-height:54px;border:1px solid #e5e7ed;border-radius:10px;background:#f6f7fa;font-size:16px;padding:12px 46px 12px 15px;box-sizing:border-box}
+.washForm input:focus{outline:2px solid #79299e;outline-offset:1px}
+.washForm .aw-password-field{position:relative}
+.washForm .aw-password-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:42px;padding:0;color:#525363;background:transparent;border:none;box-shadow:none}
+.washForm .aw-signup-entry{margin:auto 0 0;text-align:center;font-size:14px}
+.washForm .aw-login-help-toggle{background:none;border:none;color:#673081;box-shadow:none;font-size:14px}
+@media(min-width:500px){main.washAccess{padding:24px;box-sizing:border-box}.washAccess>section{min-height:min(800px,90svh);border-radius:28px;box-shadow:0 20px 70px #34144615}.washForm{padding:34px}.washPhoto{height:min(390px,42svh)}}
+@media(prefers-reduced-motion:no-preference){
+.reveal .washLogo{animation:placeLogo 1.45s cubic-bezier(.3,.7,.25,1) both}
+.reveal path{animation:drawDrop .66s .12s ease-out both;stroke-dasharray:1}
+.reveal h1{animation:riseIn .36s .51s both}
+.reveal .washPhoto{animation:photoIn .64s .87s both}
+.reveal .washActions{animation:riseIn .52s 1s both}
+.reveal:focus-within *{animation:none}
+}
+@keyframes placeLogo{0%{transform:translateY(-11svh) scale(.4);opacity:0}22%,60%{transform:translateY(-11svh) scale(1.12);opacity:1}100%{transform:none}}
+@keyframes drawDrop{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes photoIn{from{opacity:0;transform:translateY(-45px)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes enterForm{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.washForm{animation:none}}

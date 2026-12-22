@@ -7,7 +7,7 @@ export default defineConfig({
   react(),
   VitePWA({
    registerType: 'autoUpdate',
-   includeAssets: ['favicon.svg'],
+   includeAssets: ['favicon.svg','images/lavagem-simples.jpg'],
    manifest: {
     name: 'ATWashControl - Gestão de Lava-Rápido',
     short_name: 'ATWashControl',

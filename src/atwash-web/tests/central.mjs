@@ -9,6 +9,9 @@ try{
  page.on('pageerror',e=>console.error(e.message));
  page.setDefaultTimeout(15000);
  await page.goto('http://127.0.0.1:4182/app');
+ await page.locator('.washActions button').click();
+ await page.locator('.washBack').click();
+ await page.locator('.washActions button').click();
  await page.fill('input[type=email]','integration@atwash.test');
  await page.fill('input[type=password]','IntegrationOnlyPassword2026!');
  await page.press('input[type=password]','Enter');

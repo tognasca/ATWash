@@ -12,6 +12,8 @@ import {saveSnapshot,loadSnapshot,syncPending,tenantFromToken,pendingCount,listP
 import {DialogProvider,useDialog} from './Dialog';
 import {createOperationId} from './operationId';
 import './style.css';
+import './login.css';
+import {ArrowLeft,Eye,EyeOff} from 'lucide-react';
 
 // Keep the installed PWA updated without clearing IndexedDB or offline queues.
 // Reload automatically only on public pages; authenticated operators may have
@@ -49,6 +51,8 @@ function cachedSession():{token:string;role:string}|null{
  }catch{return null}
 }
 function App(){
+ const [credentials,openLogin]=useState(()=>localStorage.getItem('atwash:visited')==='yes');
+ const [animateWelcome,setAnimateWelcome]=useState(true);
  const dialog=useDialog();
  const notifyError=(message:string)=>{if(message.trim())dialog.show(message,'error')};
  const [token,setToken]=useState(()=>cachedSession()?.token??'');
@@ -167,7 +171,7 @@ function App(){
    const me=await api<{role:string}>('/auth/me',result.accessToken);
    await reload(result.accessToken);
    sessionStorage.setItem('atwash-session',JSON.stringify({token:result.accessToken,role:me.role}));
-   setRole(me.role);setScreen('home');setToken(result.accessToken);setPassword('');
+   localStorage.setItem("atwash:visited","yes");setRole(me.role);setScreen('home');setToken(result.accessToken);setPassword('');
   }catch(e){
    if(e instanceof ApiError&&e.status===401)dialog.show(authenticated?'Senha aceita, mas a sessão não foi autorizada. Entre novamente.':'E-mail ou senha incorretos. Confira os dados.','error');
    else if(e instanceof ApiError&&e.status===429)dialog.show('Muitas tentativas. Aguarde um minuto e tente novamente.','error');
@@ -176,7 +180,27 @@ function App(){
    else dialog.show(authenticated?'Senha aceita, mas houve falha ao carregar os dados. Verifique a conexão.':'Não foi possível conectar. Verifique a conexão e tente novamente.','error');
   }finally{setBusy(false)}
  }
- if(!token)return <main className="login"><section className="panel"><div className="brand"><img className="brand-logo" src="/atwashcontrol-logo.png" alt="ATWashControl — Gestão de Lava-Rápido" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextElementSibling?.removeAttribute("hidden")}}/><span className="brand-fallback" hidden>ATWash<span>Control</span></span></div><p>Seu lava-rápido na palma da mão.</p>{sessionNotice&&<p role="alert" className="aw-session-notice">{sessionNotice}</p>}<form onSubmit={login}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Senha<div className="aw-password-field"><input type={showPassword?'text':'password'} required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" className="aw-password-toggle" aria-label={showPassword?'Ocultar senha':'Mostrar senha'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?'🙈':'👁'}</button></div></label><button disabled={busy}>Entrar</button></form><div className="aw-login-device-help"><button className="aw-login-help-toggle" type="button" aria-expanded={showDeviceHelp} onClick={()=>setShowDeviceHelp(v=>!v)}>{showDeviceHelp?'Ocultar ajuda com dispositivo':'Problemas para acessar neste dispositivo?'}</button>{showDeviceHelp&&<div className="aw-login-device-panel"><strong>Quando usar esta opção?</strong><p>Normalmente, basta entrar com seu e-mail e senha. O sistema identifica este aparelho automaticamente.</p><p>Se aparecer uma mensagem de dispositivo revogado, já cadastrado para outra pessoa ou limite atingido, peça ao administrador da empresa para liberar o acesso.</p><p><strong>Somente se você estiver configurando um novo aparelho ou navegador:</strong> crie uma nova identificação abaixo. Isso não remove bloqueios nem aumenta o limite do seu plano.</p><button className="secondary aw-login-new-device" type="button" onClick={()=>{if(!window.confirm('Criar uma nova identificação para este navegador? Use apenas em um aparelho novo. Pendências offline antigas podem ficar inacessíveis e um dispositivo revogado continuará bloqueado até liberação do administrador.'))return;const next=createOperationId();localStorage.setItem('atwash-device-id',next);setDeviceId(next);setShowDeviceHelp(false);setSessionNotice('Nova identificação criada neste navegador. Entre com seu e-mail e senha. Se o limite de dispositivos estiver atingido, solicite liberação ao administrador.')}}>Configurar como novo dispositivo</button></div>}</div><p className="aw-signup-entry">Ainda não é cliente? <a href="/cadastro">Conheça os planos e cadastre sua empresa</a></p></section></main>;
+ if(!token&&!credentials&&!sessionNotice)return <main className="washAccess">
+  <section className={'washWelcome'+(animateWelcome?' reveal':'')}>
+   <div className="washPhoto"><img alt="" src="/images/lavagem-simples.jpg"/></div>
+   <div className="washIntro">
+    <div className="washLogo">
+     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#702095"/>
+      <path pathLength="1" d="M32 11C27 19 17 29 17 38a15 15 0 0 0 30 0C47 29 37 19 32 11ZM24 38q0 6 6 7" fill="none" stroke="white" strokeWidth="3.5" strokeLinecap="round"/>
+     </svg>
+     <h1>ATWash<span>Control</span></h1>
+    </div>
+    <div className="washActions">
+     <button onClick={()=>openLogin(true)}>Entrar</button>
+     <a className="washOutline" href="/cadastro">Cadastrar minha empresa</a>
+     <a href="/">Conhecer o ATWash</a>
+    </div>
+   </div>
+  </section>
+ </main>;
+ if(!token)return <main className="washAccess"><section className="washForm">
+ <button className="washBack" aria-label="Voltar" disabled={busy} onClick={()=>{setPassword('');setShowPassword(false);setSessionNotice('');setAnimateWelcome(false);openLogin(false)}}><ArrowLeft size={21}/></button>
+ <h1>Que bom ter você<br/>de volta!</h1>{sessionNotice&&<p role="alert" className="aw-session-notice">{sessionNotice}</p>}<form onSubmit={login}><label>E-mail<input type="email" autoComplete="username" placeholder="seu@email.com" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Senha<div className="aw-password-field"><input type={showPassword?'text':'password'} placeholder="Digite sua senha" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" className="aw-password-toggle" aria-label={showPassword?'Ocultar senha':'Mostrar senha'} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?<EyeOff size={19}/>:<Eye size={19}/>}</button></div></label><button disabled={busy}>{busy?'Entrando…':'Entrar'}</button></form><div className="aw-login-device-help"><button className="aw-login-help-toggle" type="button" aria-expanded={showDeviceHelp} onClick={()=>setShowDeviceHelp(v=>!v)}>{showDeviceHelp?'Ocultar ajuda com dispositivo':'Problemas para acessar neste dispositivo?'}</button>{showDeviceHelp&&<div className="aw-login-device-panel"><strong>Quando usar esta opção?</strong><p>Normalmente, basta entrar com seu e-mail e senha. O sistema identifica este aparelho automaticamente.</p><p>Se aparecer uma mensagem de dispositivo revogado, já cadastrado para outra pessoa ou limite atingido, peça ao administrador da empresa para liberar o acesso.</p><p><strong>Somente se você estiver configurando um novo aparelho ou navegador:</strong> crie uma nova identificação abaixo. Isso não remove bloqueios nem aumenta o limite do seu plano.</p><button className="secondary aw-login-new-device" type="button" onClick={()=>{if(!window.confirm('Criar uma nova identificação para este navegador? Use apenas em um aparelho novo. Pendências offline antigas podem ficar inacessíveis e um dispositivo revogado continuará bloqueado até liberação do administrador.'))return;const next=createOperationId();localStorage.setItem('atwash-device-id',next);setDeviceId(next);setShowDeviceHelp(false);setSessionNotice('Nova identificação criada neste navegador. Entre com seu e-mail e senha. Se o limite de dispositivos estiver atingido, solicite liberação ao administrador.')}}>Configurar como novo dispositivo</button></div>}</div><p className="aw-signup-entry">Ainda não é cliente? <a href="/cadastro">Conheça os planos e cadastre sua empresa</a></p></section></main>;
  const isAdmin=role==='Owner'||role==='Manager';
  const nav={view:screen,admin:isAdmin,write:role!=='Washer',go:(next:View)=>{setScreen(next);window.scrollTo(0,0)}};
  return <main className="centralShell"><header className="centralHeader"><button className="centralBrand" onClick={()=>nav.go('home')}>ATWash<span>Control</span></button><div className="aw-topbar-actions"><span className={online?'aw-topbar-online':'aw-topbar-offline'}>{online?'● Online':'● Offline'}</span><span className="aw-topbar-role">{role==='Owner'?'Proprietário':role==='Manager'?'Gerente':role==='Attendant'?'Atendente':'Lavador'}</span><button className="secondary" onClick={()=>{sessionStorage.removeItem('atwash-session');setToken('');setRole('');setScreen('home')}}>Sair</button></div></header>
