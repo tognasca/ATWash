@@ -1,10 +1,12 @@
 """Integration smoke tests against an isolated PostgreSQL database and running API."""
 import json
+import sys
 import urllib.error
 import urllib.request
 import uuid
 
-BASE = "http://127.0.0.1:5098/api"
+ORDERS_ONLY = sys.argv[1:] == ["--orders-only"]
+BASE = "http://127.0.0.1:15098/api" if ORDERS_ONLY else "http://127.0.0.1:5098/api"
 TOKEN = ""
 
 def request(method, path, data=None, expected=(200,)):
@@ -35,6 +37,7 @@ def platform(method, path, data=None, expected=(200,), key="ci-platform-key-only
 
 def main():
     global TOKEN
+    request("GET", "/vehicles/plate/ABC1D23", expected=(401,))
     login = request("POST", "/auth/login", {"email":"integration@atwash.test","password":"IntegrationOnlyPassword2026!"})
     TOKEN = login["accessToken"]
     assert login["deviceId"]
@@ -78,6 +81,15 @@ def main():
     request("POST", "/orders", {**order_input, "branchId": None}, (409,))
     assert request("POST", "/orders", order_input, (200,))["id"] == order["id"]
     oid = order["id"]
+    request("GET", "/vehicles/plate/123", expected=(400,))
+    assert request("GET", "/vehicles/plate/ZZZ9999") == {"found": False}
+    lookup = request("GET", "/vehicles/plate/abc-1d23")
+    assert lookup["found"] and lookup["vehicle"]["id"] == vehicle["id"]
+    assert lookup["customer"]["id"] == customer["id"]
+    assert {o["id"] for o in lookup["history"]} == {oid, priced["id"]}
+    if ORDERS_ONLY:
+        print("PASS: auth, catalog, customers, vehicles, prices, orders, replay and plate history")
+        return
     employee = request("POST", "/employees", {"name":"Lavador integração","role":"Lavador","phone":"11911111111","commissionPercent":10}, (201,))
     assigned = request("PUT", f"/orders/{oid}/employee", {"employeeId":employee["id"]})
     assert assigned["employeeId"] == employee["id"]

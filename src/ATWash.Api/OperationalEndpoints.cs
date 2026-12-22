@@ -87,15 +87,30 @@ public static class OperationalEndpoints
                 .OrderBy(x => x.Plate).Take(200).ToListAsync(ct));
         });
 
+        api.MapGet("/vehicles/plate/{plate}", async (string plate, ClaimsPrincipal principal, AtWashDbContext db, CancellationToken ct) =>
+        {
+            if (!TryTenant(principal, out var tenant)) return Results.Unauthorized();
+            plate = plate.Trim().Replace("-", "").Replace(" ", "").ToUpperInvariant();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(plate, "^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$"))
+                return Results.BadRequest("Placa inv�lida.");
+            var vehicle = await db.Vehicles.AsNoTracking().FirstOrDefaultAsync(v => v.TenantId == tenant &&
+                v.Plate.Replace("-", "").Replace(" ", "").ToUpper() == plate, ct);
+            if (vehicle == null) return Results.Ok(new { found = false });
+            var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.TenantId == tenant && c.Id == vehicle.CustomerId, ct);
+            var history = await db.Orders.AsNoTracking().Where(o => o.TenantId == tenant && o.VehicleId == vehicle.Id)
+                .OrderByDescending(o => o.CreatedAt).Take(3).ToListAsync(ct);
+            return Results.Ok(new { found = true, vehicle, customer, history });
+        });
+
         api.MapPost("/vehicles", async (VehicleInput input, ClaimsPrincipal principal, AtWashDbContext db, CancellationToken ct) =>
         {
             if (!CanWrite(principal) || !TryTenant(principal, out var tenant)) return Results.Forbid();
-            var plate = input.Plate?.Trim().ToUpperInvariant();
+            var plate = input.Plate?.Trim().Replace("-", "").Replace(" ", "").ToUpperInvariant();
             if (string.IsNullOrWhiteSpace(plate) || plate.Length > 10 || string.IsNullOrWhiteSpace(input.Model))
                 return Results.BadRequest("Invalid vehicle");
             if (!await db.Customers.AnyAsync(x => x.TenantId == tenant && x.Id == input.CustomerId, ct))
                 return Results.BadRequest("Customer does not belong to tenant");
-            if (await db.Vehicles.AnyAsync(x => x.TenantId == tenant && x.Plate == plate && x.Id != input.ClientId, ct))
+            if (await db.Vehicles.AnyAsync(x => x.TenantId == tenant && x.Plate.Replace("-", "").Replace(" ", "").ToUpper() == plate && x.Id != input.ClientId, ct))
                 return Results.Conflict("Esta placa já está cadastrada. Pesquise a placa e reutilize o veículo.");
             if (input.ClientId == Guid.Empty) return Results.BadRequest("Identificador inválido.");
             if (input.ClientId is Guid vehicleId)
@@ -272,7 +287,16 @@ public static class OperationalEndpoints
         {
             if (!TryTenant(principal, out var tenant)) return Results.Unauthorized();
             return Results.Ok(await db.Orders.AsNoTracking().Where(x => x.TenantId == tenant)
-                .OrderByDescending(x => x.CreatedAt).Take(200).ToListAsync(ct));
+                .OrderByDescending(x => x.CreatedAt).Take(200)
+                .Select(o => new {
+                    o.Id, o.TenantId, o.Number, o.VehicleId, o.ServiceId, o.Status, o.PaymentStatus,
+                    o.Total, o.EmployeeId, o.BranchId, o.VehicleCategory, o.CreatedAt,
+                    Services = db.OrderItems.Where(i => i.TenantId == tenant && i.OrderId == o.Id).Select(i => i.ServiceName).ToArray(),
+                    Vehicle = db.Vehicles.Where(v => v.TenantId == tenant && v.Id == o.VehicleId).FirstOrDefault(),
+                    Customer = (from v in db.Vehicles join c in db.Customers on v.CustomerId equals c.Id
+                                where v.TenantId == tenant && c.TenantId == tenant && v.Id == o.VehicleId
+                                select c).FirstOrDefault()
+                }).ToListAsync(ct));
         });
 
         api.MapGet("/orders/{id:guid}", async (Guid id, ClaimsPrincipal principal, AtWashDbContext db, CancellationToken ct) =>
